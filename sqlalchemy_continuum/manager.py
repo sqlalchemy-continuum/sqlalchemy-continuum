@@ -457,7 +457,7 @@ class VersioningManager:
 
             for params in multiparams:
                 stmt = (
-                    version_table(clauseelement.table)
+                    version_table(clauseelement.table, self.options['table_name'])
                     .insert()
                     .values(
                         {

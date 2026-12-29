@@ -295,7 +295,9 @@ class RelationshipBuilder:
                     reflector(self.property.primaryjoin),
                     association_exists,
                     self.association_version_table.c.operation_type != Operation.DELETE,
-                    adapt_columns(self.property.secondaryjoin),
+                    adapt_columns(
+                        self.property.secondaryjoin, option(obj, 'table_name')
+                    ),
                 )
             )
             .correlate(self.local_cls, self.remote_cls)

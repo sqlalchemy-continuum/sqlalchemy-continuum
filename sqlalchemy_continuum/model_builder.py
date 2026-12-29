@@ -182,7 +182,10 @@ class ModelBuilder:
                 if parent.__table__.name != table.name:
                     mapper = sa.inspect(self.model)
 
-                    inherit_condition = adapt_columns(mapper.inherit_condition)
+                    inherit_condition = adapt_columns(
+                        mapper.inherit_condition,
+                        self.manager.option(self.model, 'table_name'),
+                    )
                     tx_column_name = self.manager.options['transaction_column_name']
                     args['inherit_condition'] = sa.and_(
                         inherit_condition,
