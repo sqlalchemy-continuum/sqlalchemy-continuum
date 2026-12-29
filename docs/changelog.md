@@ -4,7 +4,7 @@ Here you can see the full list of changes between each SQLAlchemy-Continuum rele
 
 ## Unreleased changes
 
-- TODO
+- Fix version relationships, many-to-many association versioning and joined-table inheritance failing with a custom `table_name` option; `version_table()` and `adapt_columns()` accept the `table_name` format as an optional argument (#198)
 
 ## 2.0.0 (2026-10-14)
 

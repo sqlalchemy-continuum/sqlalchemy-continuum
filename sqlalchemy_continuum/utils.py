@@ -119,20 +119,22 @@ def version_class(model):
         return model
 
 
-def version_table(table):
+def version_table(table, table_name='%s_version'):
     """
     Return associated version table for given SQLAlchemy Table object.
 
     :param table: SQLAlchemy Table object
+    :param table_name:
+        Version table name format, the ``table_name`` versioning option
+        (default: ``'%s_version'``)
     """
+    name = table_name % table.name
     if table.schema:
-        return table.metadata.tables[table.schema + '.' + table.name + '_version']
+        return table.metadata.tables[table.schema + '.' + name]
     elif table.metadata.schema:
-        return table.metadata.tables[
-            table.metadata.schema + '.' + table.name + '_version'
-        ]
+        return table.metadata.tables[table.metadata.schema + '.' + name]
     else:
-        return table.metadata.tables[table.name + '_version']
+        return table.metadata.tables[name]
 
 
 def versioned_objects(session):
@@ -409,11 +411,14 @@ def changeset(obj):
 
 
 class VersioningClauseAdapter(sa.sql.visitors.ReplacingCloningVisitor):
+    def __init__(self, table_name='%s_version'):
+        self.table_name = table_name
+
     def replace(self, col):
         if isinstance(col, sa.Column):
-            table = version_table(col.table)
+            table = version_table(col.table, self.table_name)
             return table.c.get(col.key)
 
 
-def adapt_columns(expr):
-    return VersioningClauseAdapter().traverse(expr)
+def adapt_columns(expr, table_name='%s_version'):
+    return VersioningClauseAdapter(table_name).traverse(expr)
